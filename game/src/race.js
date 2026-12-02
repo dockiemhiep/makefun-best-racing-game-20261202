@@ -49,6 +49,7 @@ export function createRaceWorld({ trackId = 'solstice', carId = 'apex-v8', seed 
     skidMarks: [],
     particles: [],
     raceTime: 0,
+    sessionClock: 0,
     countdownLeft: COUNTDOWN_SECONDS,
     countdownLights: 0,
     goBannerTimer: 0,
@@ -242,6 +243,7 @@ export function createRaceWorld({ trackId = 'solstice', carId = 'apex-v8', seed 
     state.skidMarks = [];
     state.particles = [];
     state.raceTime = 0;
+    state.sessionClock = 0;
     state.countdownLeft = COUNTDOWN_SECONDS;
     state.countdownLights = 0;
     state.goBannerTimer = 0;
@@ -306,15 +308,16 @@ export function createRaceWorld({ trackId = 'solstice', carId = 'apex-v8', seed 
     // Detect finish line crossing ONLY after all 3 ordered checkpoints are cleared.
     const wrappedForward = prevSplineIndex > n * 0.78 && cur < n * 0.22;
     if (wrappedForward && car.nextCheckpoint >= cps.length) {
-      const lapDuration = state.raceTime - car.lapStartTime;
+      const clock = state.sessionClock;
+      const lapDuration = clock - car.lapStartTime;
       car.lapTimes.push(lapDuration);
       if (lapDuration < car.bestLap) car.bestLap = lapDuration;
-      car.lapStartTime = state.raceTime;
+      car.lapStartTime = clock;
       car.nextCheckpoint = 0;
 
       if (car.lap >= GAME_INFO.laps) {
         car.finished = true;
-        car.finishTime = state.raceTime;
+        car.finishTime = clock;
         car.finishSpeed = car.speed;
         if (car.isPlayer) {
           state.mode = RACE_STATE.FINISHED;
@@ -462,6 +465,9 @@ export function createRaceWorld({ trackId = 'solstice', carId = 'apex-v8', seed 
     if (state.mode === RACE_STATE.RACING || state.mode === RACE_STATE.TITLE || state.mode === RACE_STATE.FINISHED) {
       if (state.mode === RACE_STATE.RACING) {
         state.raceTime += dt;
+        state.sessionClock += dt;
+      } else if (state.mode === RACE_STATE.FINISHED) {
+        state.sessionClock += dt;
       }
       state.goBannerTimer = Math.max(0, state.goBannerTimer - dt);
       state.lapFlashTimer = Math.max(0, state.lapFlashTimer - dt);
@@ -488,7 +494,7 @@ export function createRaceWorld({ trackId = 'solstice', carId = 'apex-v8', seed 
           }
         }
         stepCarPhysics(car, controls, state.track, state.cars, dt, physicsHooks);
-        if (state.mode === RACE_STATE.RACING) {
+        if ((state.mode === RACE_STATE.RACING || state.mode === RACE_STATE.FINISHED) && !car.finished) {
           state.events |= updateCheckpointsAndLaps(car, prevIdx);
         }
       }

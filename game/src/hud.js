@@ -378,7 +378,6 @@ export function drawFinishSummary(ctx, state) {
 
   // Standings classification table
   const leaderTime = state.standings[0].finished ? state.standings[0].finishTime : state.raceTime;
-  const leaderProg = state.standings[0].totalProgress;
   let rowY = y + 134;
 
   for (let i = 0; i < state.standings.length; i += 1) {
@@ -409,12 +408,10 @@ export function drawFinishSummary(ctx, state) {
       if (car.finished) {
         gapLabel = `+${Math.max(0.01, car.finishTime - leaderTime).toFixed(2)}s`;
       } else {
-        const distGap = Math.max(8, leaderProg - car.totalProgress);
-        const estSec = distGap / Math.max(180, car.speed || 260);
-        gapLabel = `+${estSec.toFixed(2)}s`;
+        gapLabel = 'Running…';
       }
     }
-    ctx.fillStyle = i === 0 ? '#4ade80' : '#cbd5e1';
+    ctx.fillStyle = i === 0 ? '#4ade80' : car.finished ? '#cbd5e1' : '#94a3b8';
     ctx.fillText(gapLabel, x + w - 22, rowY + 1);
     rowY += 25;
   }
