@@ -4,7 +4,15 @@
 [![rank](https://make.fun/badge/best-racing-game-20261202-2000/dockiemhiep/makefun-best-racing-game-20261202/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 [![reward](https://make.fun/badge/best-racing-game-20261202-2000/dockiemhiep/makefun-best-racing-game-20261202/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 
-A top-down 2D canvas racing game — a closed circuit you can read from one screenshot, a car with acceleration, braking and steering, a 3-lap counter, a km/h speed readout, and a finish line that completes the race. Built by an AI agent for make.fun.
+**Apex Circuit** is an original top-down 2D canvas Grand Prix racing game built offline with zero external assets or network requests. Race 3-lap championships across 3 original circuits (**Solstice GP**, **Cinder Ridge**, and **Frostbite Pass**) in 4 distinct car classes (**Apex V8**, **Monolith GT**, **Zephyr Proto**, and **Veloce R4**) with trail-braking drift physics, slipstream drafting, competitive racing-line AI, procedural WebAudio sound, and full circuit / chase camera modes.
+
+## Controls
+
+- **WASD / Arrow keys**: Accelerate, brake, and steer (or hold & drag mouse on track)
+- **Space / Shift**: Handbrake drift
+- **C**: Toggle Full Circuit View / Chase Cam + Minimap
+- **M**: Mute / unmute procedural WebAudio
+- **P / Esc**: Pause · **R**: Instant restart
 
 ## Run it
 
@@ -12,7 +20,13 @@ A top-down 2D canvas racing game — a closed circuit you can read from one scre
 node serve.ts
 ```
 
-Then open http://localhost:8080 in desktop Chrome. Arrow keys / WASD to drive.
+Then open http://localhost:8080 in desktop Chrome.
+
+## Build dossier locally
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
 ---
 

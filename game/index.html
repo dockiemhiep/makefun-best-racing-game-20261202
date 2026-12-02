@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d131d">
+  <meta name="description" content="Apex Circuit: top-down 2D Grand Prix racing game with 3 original circuits, 4 distinct car classes, trail-braking drift physics, slipstream drafting, competitive racing-line AI, procedural WebAudio sound, and 3-lap championship races.">
+  <title>Apex Circuit — Top-Down Grand Prix Racing</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="stage" aria-label="Apex Circuit racing viewport">
+    <canvas
+      id="game"
+      width="1280"
+      height="800"
+      tabindex="0"
+      aria-label="Apex Circuit racing track canvas. Use Arrow keys or WASD to drive, Space to drift, C to switch camera, M to mute audio, P to pause, and R to restart."
+    ></canvas>
+
+    <section id="paddock-overlay" class="dock-overlay" aria-label="Race setup">
+      <div class="paddock-panel" role="region" aria-labelledby="game-title">
+        <div class="paddock-header">
+          <div class="title-stack">
+            <h1 id="game-title" translate="no">APEX CIRCUIT</h1>
+            <p class="subtitle">3-Lap Grand Prix. Brake early and hold the apex.</p>
+          </div>
+          <button id="btn-start" type="button" class="btn-primary">Start Race</button>
+        </div>
+
+        <div class="selector-stack">
+          <div class="selector-group" role="radiogroup" aria-label="Select circuit">
+            <span class="group-label">Circuit</span>
+            <div id="track-options" class="option-grid option-grid-tracks"></div>
+          </div>
+
+          <div class="selector-group" role="radiogroup" aria-label="Select car class">
+            <span class="group-label">Car Class</span>
+            <div id="car-options" class="option-grid option-grid-cars"></div>
+          </div>
+        </div>
+
+        <div class="paddock-footer">
+          <span class="controls-legend controls-desktop">Drive: WASD or Arrows, Drift: Space, Mouse: Hold &amp; Drag, Cam: C, Mute: M</span>
+          <span class="controls-legend controls-touch">Touch &amp; hold on track to steer and accelerate</span>
+          <span id="best-record" class="best-record"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="finish-overlay" class="finish-overlay" hidden aria-label="Race complete">
+      <div id="finish-sr-summary" class="sr-only"></div>
+      <div class="finish-actions">
+        <button id="btn-race-again" type="button" class="btn-primary">Race Again</button>
+        <button id="btn-open-paddock" type="button" class="btn-secondary">Change Track / Car</button>
+      </div>
+    </section>
+
+    <section id="pause-overlay" class="pause-overlay" hidden aria-label="Race paused">
+      <div class="pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+        <div class="pause-header">
+          <h2 id="pause-heading">Race Paused</h2>
+          <button id="btn-pause-close" type="button" class="icon-btn" aria-label="Close pause dialog">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
+            </svg>
+          </button>
+        </div>
+        <p class="pause-hint">Press P or Esc to resume your lap.</p>
+        <div class="pause-actions">
+          <button id="btn-resume" type="button" class="btn-primary">Resume</button>
+          <button id="btn-pause-restart" type="button" class="btn-secondary">Restart</button>
+          <button id="btn-pause-menu" type="button" class="btn-secondary">Paddock</button>
+        </div>
+      </div>
+    </section>
+
+    <nav id="utility-bar" class="utility-bar" aria-label="Race controls">
+      <button id="btn-camera" type="button" class="icon-btn" aria-label="Switch camera view (C)" title="Switch camera view (C)" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="5" width="15" height="10" rx="2" />
+          <circle cx="10" cy="10" r="2.6" />
+        </svg>
+      </button>
+      <button id="btn-audio" type="button" class="icon-btn" aria-label="Toggle sound (M)" title="Toggle sound (M)" aria-pressed="true">
+        <svg id="icon-audio-on" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h3.5L11 4.5v11L6.5 12H3z" />
+          <path d="M14 7.2a4.2 4.2 0 0 1 0 5.6" />
+          <path d="M16.5 5a7.2 7.2 0 0 1 0 10" />
+        </svg>
+        <svg id="icon-audio-off" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <path d="M3 8h3.5L11 4.5v11L6.5 12H3z" />
+          <path d="M14 7.5l4 5m0-5l-4 5" />
+        </svg>
+      </button>
+      <button id="btn-pause" type="button" class="icon-btn" aria-label="Pause race (P)" title="Pause race (P)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M7 5v10M13 5v10" />
+        </svg>
+      </button>
+      <button id="btn-restart" type="button" class="icon-btn" aria-label="Restart race (R)" title="Restart race (R)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16.2 10a6.2 6.2 0 1 1-1.6-4.2" />
+          <path d="M16.2 3.8v3.6h-3.6" />
+        </svg>
+      </button>
+    </nav>
+
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
